@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+ <head>
+  <meta charset="UTF-8">
+  <style>
+
+body {
+ margin: 0;
+ padding: 8px;
+ font-family: Arial, sans-serif;
+ color: #333;
+ background-color: #f3f5ff;
+ background-image: url("./ectatomma_tuberculatum.png");
+ background-position: center;
+ background-size: cover;
+ background-repeat: no-repeat;
+ background-attachment: fixed;
+ min-height: 100vh;
+ box-sizing: border-box;
+}
+
+#quiz, #result {
+ max-width: 720px;
+ margin: 10px auto;
+ padding: 22px;
+ background: rgba(255,255,255,0.85);
+ border-radius: 12px;
+ box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+#menu {
+ max-width: 700px;
+ margin: 290px auto 0 auto;
+ padding: 12px;
+ background: transparent;
+}
+
+h1 {
+ text-align: center;
+ font-size: 26px;
+ color: white;
+ text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+ margin: 8px 0 10px 0;
+}
+
+h3 {
+ text-align: center;
+ font-size: 18px;
+ margin: 6px 0 8px 0;
+}
+
+button {
+ background: #4a6cf7;
+ color: white;
+ border: none;
+ padding: 12px 20px;
+ margin: 8px 0;
+ border-radius: 8px;
+ font-size: 16px;
+ width: 100%;
+ cursor: pointer;
+}
+
+#answers button {
+ background: #eef1ff;
+ color: #333;
+ border: 1px solid #d0d7ff;
+ padding: 14px 16px;
+ font-size: 16px;
+}
+
+#questionImage {
+ max-width: 260px;
+ max-height: 210px;
+ margin: 10px auto;
+ display: block;
+}
+
+#nextButton {
+  margin: 10px auto 0 auto;
+  padding: 9px 16px;
+  font-size: 14px;
+}
+
+#persistentNav {
+ position: fixed;
+ top: 8px;
+ left: 8px;
+}
+
+#persistentNav button {
+ background: rgba(0,0,0,0.7);
+ padding: 8px 12px;
+ border-radius: 20px;
+}
+
+#subtitle {
+  text-align: center;
+  color: white;
+  font-size: 16px;
+  margin-top: -5px;
+  margin-bottom: 20px;
+  text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+}
+
+</style>
+
+  <title>QCM Fourmis – Entraînement & Compétition</title>
+</head>
+<body>
+
+<div id="persistentNav">
+  <button id="goMenuBtn" type="button">← Menu</button>
+</div>
+<h1>QCM – Identification des fourmis</h1>
+<p id="subtitle">Découvrer le monde des fourmis et leurs secrets</p>
+
+<div id="menu">
+<button id="btnTraining">Mode entraînement (20 questions)</button>
+  <button id="btnCompetition">Mode compétition (10 questions)</button>
+</div>
+
+<hr>
+
+<div id="quiz" style="display:none;">
+  <p id="modeLabel"></p>
+  <p id="questionCounter"></p>
+  <p id="timer" style="display:none;">Temps : 0 s</p>
+
+  <h3 id="questionText">Quelle est cette espèce ?</h3>
+  <img id="questionImage" src="" alt="Fourmi" width="250">
+
+  <div id="answers"></div>
+
+  <p id="info"></p>
+
+  <button id="nextButton" style="display:none;">Question suivante</button>
+</div>
+
+<div id="result" style="display:none;">
+  <h2>Résultat</h2>
+  <p id="finalTime"></p>
+  <div id="correction"></div>
+  <button id="backToMenu">Retour au menu</button>
+</div>
+
+<script>
+
+const ants = [
+  {"image": "lasius_niger.png", "correct_species": "Lasius niger",
+   "taille": "3–5 mm", "biotope": "Zones urbaines", "essaimage": "Juillet – Août"},
+  {"image": "camponotus_cruentatus.png", "correct_species": "Camponotus cruentatus",
+   "taille": "6–12 mm", "biotope": "Garrigue", "essaimage": "Mai – Juin"},
+  {"image": "camponotus_ligniperda.png", "correct_species": "Camponotus ligniperda",
+   "taille": "6–14 mm", "biotope": "Forêts", "essaimage": "Mai – Juin"},
+  {"image": "crematogaster_scutellaris.png", "correct_species": "Crematogaster scutellaris",
+   "taille": "3–5 mm", "biotope": "Arbres fruitiers", "essaimage": "Août – Septembre"},
+  {"image": "messor_barbarus.png", "correct_species": "Messor barbarus",
+   "taille": "3–14 mm", "biotope": "Zones sèches", "essaimage": "Septembre – Octobre"},
+  {"image": "formica_sanguinea.png", "correct_species": "Formica sanguinea",
+   "taille": "6–10 mm", "biotope": "Forêts", "essaimage": "Juin – Juillet"},
+  {"image": "messor_minor.png", "correct_species": "Messor minor",
+   "taille": "2–6 mm", "biotope": "Zones sèches", "essaimage": "Aucune information"},
+  {"image": "myrmecina_graminicola.png", "correct_species": "Myrmecina graminicola",
+   "taille": "3–4 mm", "biotope": "Litière forestière", "essaimage": "Aucune information"},
+  {"image": "tetramorium_caespitum.png", "correct_species": "Tetramorium caespitum",
+   "taille": "2.5–4 mm", "biotope": "Pelouses", "essaimage": "Juin – Juillet"},
+  {"image": "lasius_emarginatus.png", "correct_species": "Lasius emarginatus",
+   "taille": "3–5 mm", "biotope": "Murs chauds", "essaimage": "Juillet – Août"},
+  {"image": "lasius_flavus.png", "correct_species": "Lasius flavus",
+   "taille": "2–4 mm", "biotope": "Prairies", "essaimage": "Juillet – Août"},
+  {"image": "camponotus_fedtschenkoi.png", "correct_species": "Camponotus fedtschenkoi",
+   "taille": "6–12 mm", "biotope": "Zones sèches", "essaimage": "Mai – Juin"},
+  {"image": "formica_rufa.png", "correct_species": "Formica rufa",
+   "taille": "4–9 mm", "biotope": "Forêts", "essaimage": "Mai – Juin"},
+  {"image": "formica_fusca.png", "correct_species": "Formica fusca",
+   "taille": "4–7 mm", "biotope": "Lisières", "essaimage": "Juin – Juillet"},
+  {"image": "formica_pratensis.png", "correct_species": "Formica pratensis",
+   "taille": "4–8 mm", "biotope": "Prairies", "essaimage": "Mai – Juin"},
+  {"image": "camponotus_lateralis.png", "correct_species": "Camponotus lateralis",
+   "taille": "4–7 mm", "biotope": "Zones chaudes", "essaimage": "Mai – Juin"},
+  {"image": "camponotus_vagus.png", "correct_species": "Camponotus vagus",
+   "taille": "6–12 mm", "biotope": "Zones chaudes", "essaimage": "Mai – Juin"},
+  {"image": "messor_structor.png", "correct_species": "Messor structor",
+   "taille": "3–10 mm", "biotope": "Zones sèches", "essaimage": "Septembre – Octobre"},
+  {"image": "pheidole_pallidula.png", "correct_species": "Pheidole pallidula",
+   "taille": "2–4 mm", "biotope": "Zones chaudes", "essaimage": "Juin – Août"},
+  {"image": "aphaenogaster_senilis.png", "correct_species": "Aphaenogaster senilis",
+   "taille": "4–6 mm", "biotope": "Zones sèches", "essaimage": "Mai – Juin"}
+];
+
+const menuDiv = document.getElementById('menu');
+const quizDiv = document.getElementById('quiz');
+const resultDiv = document.getElementById('result');
+
+const modeLabel = document.getElementById('modeLabel');
+const questionCounter = document.getElementById('questionCounter');
+const timerEl = document.getElementById('timer');
+const questionText = document.getElementById('questionText');
+const questionImage = document.getElementById('questionImage');
+const answersDiv = document.getElementById('answers');
+const infoEl = document.getElementById('info');
+const nextButton = document.getElementById('nextButton');
+const finalTimeEl = document.getElementById('finalTime');
+const correctionDiv = document.getElementById('correction');
+
+const btnTraining = document.getElementById('btnTraining');
+const btnCompetition = document.getElementById('btnCompetition');
+const backToMenuBtn = document.getElementById('backToMenu');
+
+let mode = null;
+let questionOrder = [];
+let currentQuestionIndex = 0;
+let currentQuestion = null;
+let timerInterval = null;
+let startTime = 0;
+let penaltySeconds = 0;
+let answersLog = [];
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+
+function pickRandomIndices(excludeIndex, count) {
+  const indices = [];
+  for (let i = 0; i < ants.length; i++) {
+    if (i !== excludeIndex) indices.push(i);
+  }
+  shuffle(indices);
+  return indices.slice(0, count);
+}
+
+function initQuestions(nbQuestions) {
+  questionOrder = [];
+  for (let i = 0; i < ants.length; i++) questionOrder.push(i);
+  shuffle(questionOrder);
+  questionOrder = questionOrder.slice(0, nbQuestions);
+  currentQuestionIndex = 0;
+}
+
+function showQuestion() {
+  if (currentQuestionIndex >= questionOrder.length) {
+    endQuiz();
+    return;
+  }
+
+  const idx = questionOrder[currentQuestionIndex];
+  currentQuestion = ants[idx];
+
+  questionCounter.textContent = "Question " + (currentQuestionIndex + 1) + " / " + questionOrder.length;
+  questionImage.src = currentQuestion.image;
+  questionText.textContent = "Quelle est cette espèce ?";
+  infoEl.textContent = "";
+
+  answersDiv.innerHTML = "";
+  const options = [];
+
+  options.push({ text: currentQuestion.correct_species, correct: true });
+
+  const wrongIndices = pickRandomIndices(idx, 3);
+  wrongIndices.forEach(i => {
+    options.push({ text: ants[i].correct_species, correct: false });
+  });
+
+  shuffle(options);
+
+  options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = opt.text;
+    btn.dataset.correct = opt.correct ? "1" : "0";
+    btn.style.margin = "4px";
+    btn.onclick = () => handleAnswer(btn, opt.correct, opt.text);
+    answersDiv.appendChild(btn);
+    answersDiv.appendChild(document.createElement('br'));
+  });
+
+  if (mode === "training") {
+    nextButton.style.display = "none";
+    nextButton.disabled = true;
+  }
+}
+
+function handleAnswer(button, isCorrect, chosenText) {
+
+  const buttons = answersDiv.querySelectorAll('button');
+  buttons.forEach(b => b.disabled = true);
+
+  if (mode === "training") {
+    if (isCorrect) {
+      button.style.backgroundColor = "lightgreen";
+    } else {
+      button.style.backgroundColor = "lightcoral";
+
+      buttons.forEach(b => {
+        if (b.dataset.correct === "1") {
+          b.style.backgroundColor = "lightgreen";
+        }
+      });
+    }
+
+    nextButton.style.display = "inline-block";
+    nextButton.disabled = false;
+  } else if (mode === "competition") {
+
+    const correctText = currentQuestion.correct_species;
+    const ok = isCorrect;
+    if (!ok) {
+      penaltySeconds += 5;
+    }
+    answersLog.push({
+      questionIndex: questionOrder[currentQuestionIndex],
+      chosen: chosenText,
+      correct: correctText,
+      isCorrect: ok
+    });
+
+    currentQuestionIndex++;
+    showQuestion();
+  }
+}
+
+function endQuiz() {
+  quizDiv.style.display = "none";
+  resultDiv.style.display = "block";
+
+  if (mode === "training") {
+    finalTimeEl.textContent = "";
+    correctionDiv.innerHTML = "";
+  } else if (mode === "competition") {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    const total = elapsed + penaltySeconds;
+    finalTimeEl.textContent = "Temps total : " + total + " s (dont " + penaltySeconds + " s de pénalités).";
+
+    let html = "<h3>Corrigé</h3>";
+    html += "<table border='1' cellpadding='4' cellspacing='0'>";
+    html += "<tr><th>#</th><th>Espèce correcte</th><th>Ta réponse</th><th>Résultat</th></tr>";
+    answersLog.forEach((entry, i) => {
+      html += "<tr>";
+      html += "<td>" + (i + 1) + "</td>";
+      html += "<td>" + entry.correct + "</td>";
+      html += "<td>" + (entry.chosen || "(aucune)") + "</td>";
+      html += "<td>" + (entry.isCorrect ? "✔" : "✘") + "</td>";
+      html += "</tr>";
+    });
+    html += "</table>";
+    correctionDiv.innerHTML = html;
+  }
+}
+
+btnTraining.onclick = () => {
+  mode = "training";
+  answersLog = [];
+  penaltySeconds = 0;
+  timerEl.style.display = "none";
+  modeLabel.textContent = "";
+  menuDiv.style.display = "none";
+  resultDiv.style.display = "none";
+  quizDiv.style.display = "block";
+  initQuestions(20);
+  showQuestion();
+};
+
+btnCompetition.onclick = () => {
+  mode = "competition";
+  answersLog = [];
+  penaltySeconds = 0;
+  modeLabel.textContent = "";
+  menuDiv.style.display = "none";
+  resultDiv.style.display = "none";
+  quizDiv.style.display = "block";
+  timerEl.style.display = "block";
+  initQuestions(10);
+  startTime = Date.now();
+  timerEl.textContent = "Temps : 0 s";
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    const total = elapsed + penaltySeconds;
+    timerEl.textContent = "Temps : " + total + " s";
+  }, 500);
+  showQuestion();
+};
+
+nextButton.onclick = () => {
+  currentQuestionIndex++;
+  showQuestion();
+};
+
+backToMenuBtn.onclick = () => {
+  resultDiv.style.display = "none";
+  menuDiv.style.display = "block";
+  quizDiv.style.display = "none";
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+};
+
+const goMenuBtn = document.getElementById('goMenuBtn');
+goMenuBtn.onclick = () => {
+  resultDiv.style.display = "none";
+  menuDiv.style.display = "block";
+  quizDiv.style.display = "none";
+  nextButton.style.display = "none";
+  nextButton.disabled = true;
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+};
+
+</script>
+
+</body>
+</html>
